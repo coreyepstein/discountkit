@@ -76,3 +76,28 @@ export type {
 
 // Factory
 export { createIncentive } from "./factory.js";
+
+// Errors
+export {
+  DiscountKitError,
+  PlatformError,
+  ValidationError,
+  UnsupportedFeatureError,
+} from "./errors.js";
+
+// Adapter interface & types
+export type {
+  PlatformAdapter,
+  PlatformResult,
+  ListFilters,
+  ValidationResult,
+  Warning,
+  ValidationIssue,
+} from "./adapter.js";
+
+// Test utilities
+export { createMockAdapter, assertIncentiveRoundTrip } from "./testing.js";
+export type {
+  MockPlatformDiscount,
+  MockAdapterOptions,
+} from "./testing.js";
