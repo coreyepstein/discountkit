@@ -25,11 +25,16 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "clean": "rm -rf dist *.tsbuildinfo",
     "dev": "tsup --watch"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "zod": "^4.3.6"
+  }
 }
