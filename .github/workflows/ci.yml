@@ -51,6 +51,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build
       - name: Test with coverage
         run: pnpm test -- --coverage
       - name: Upload coverage
