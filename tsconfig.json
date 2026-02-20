@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "lib": ["ES2022"],
+    "paths": {
+      "@discountkit/core": ["./packages/core/src/index.ts"],
+      "@discountkit/shopify": ["./packages/shopify/src/index.ts"],
+      "@discountkit/bigcommerce": ["./packages/bigcommerce/src/index.ts"],
+      "@discountkit/woocommerce": ["./packages/woocommerce/src/index.ts"],
+      "@discountkit/magento": ["./packages/magento/src/index.ts"],
+      "@discountkit/react": ["./packages/react/src/index.ts"],
+      "@discountkit/ui": ["./packages/ui/src/index.ts"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/shopify" },
+    { "path": "packages/bigcommerce" },
+    { "path": "packages/woocommerce" },
+    { "path": "packages/magento" },
+    { "path": "packages/react" },
+    { "path": "packages/ui" }
+  ],
+  "exclude": ["node_modules", "dist"]
+}

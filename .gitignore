@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.turbo/
+coverage/
+.DS_Store
+*.local
+.env
+.env.*
+
+# TypeScript build outputs for config files
+eslint.config.js
+eslint.config.d.ts
+eslint.config.d.ts.map
+eslint.config.js.map
+prettier.config.js
+prettier.config.d.ts
+prettier.config.d.ts.map
+prettier.config.js.map
+vitest.workspace.js
+vitest.workspace.d.ts
+vitest.workspace.d.ts.map
+vitest.workspace.js.map

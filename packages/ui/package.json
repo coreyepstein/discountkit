@@ -1,0 +1,44 @@
+{
+  "name": "@discountkit/ui",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Styled UI kit with theme support for DiscountKit.",
+  "license": "MIT",
+  "author": "Corey Epstein",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coreyepstein/discountkit.git",
+    "directory": "packages/ui"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "dev": "tsup --watch"
+  },
+  "dependencies": {
+    "@discountkit/core": "workspace:*",
+    "@discountkit/react": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "sideEffects": ["*.css"]
+}
