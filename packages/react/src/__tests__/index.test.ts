@@ -6,6 +6,9 @@ import {
   useProductSearch,
   useCapabilityCheck,
   useCodeGenerator,
+  Slot,
+  IncentiveForm,
+  useIncentiveFormContext,
 } from "../index.js";
 
 describe("@discountkit/react", () => {
@@ -19,5 +22,22 @@ describe("@discountkit/react", () => {
     expect(typeof useProductSearch).toBe("function");
     expect(typeof useCapabilityCheck).toBe("function");
     expect(typeof useCodeGenerator).toBe("function");
+  });
+
+  it("exports compound components", () => {
+    expect(typeof Slot).toBe("object"); // forwardRef returns object
+    expect(typeof IncentiveForm).toBe("object");
+    expect(typeof useIncentiveFormContext).toBe("function");
+  });
+
+  it("exports IncentiveForm sub-components", () => {
+    expect(typeof IncentiveForm.Value).toBe("object");
+    expect(typeof IncentiveForm.Scope).toBe("object");
+    expect(typeof IncentiveForm.Conditions).toBe("object");
+    expect(typeof IncentiveForm.Limits).toBe("object");
+    expect(typeof IncentiveForm.Schedule).toBe("object");
+    expect(typeof IncentiveForm.Code).toBe("object");
+    expect(typeof IncentiveForm.Subscription).toBe("object");
+    expect(typeof IncentiveForm.Capabilities).toBe("object");
   });
 });

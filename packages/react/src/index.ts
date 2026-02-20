@@ -31,3 +31,20 @@ export type {
   CodeGeneratorOptions,
   UseCodeGeneratorReturn,
 } from "./use-code-generator.js";
+
+// Compound components
+export { Slot, IncentiveForm, useIncentiveFormContext } from "./components/index.js";
+export type {
+  SlotProps,
+  IncentiveFormProps,
+  IncentiveFormContextValue,
+  IncentiveFormComponent,
+  IncentiveFormValueProps,
+  IncentiveFormScopeProps,
+  IncentiveFormConditionsProps,
+  IncentiveFormLimitsProps,
+  IncentiveFormScheduleProps,
+  IncentiveFormCodeProps,
+  IncentiveFormSubscriptionProps,
+  IncentiveFormCapabilitiesProps,
+} from "./components/index.js";
