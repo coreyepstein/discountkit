@@ -1,0 +1,101 @@
+---
+title: Platform Comparison
+description: Feature-by-feature comparison of what each ecommerce platform supports.
+---
+
+This matrix shows exactly what each platform supports at the universal model level. Use this to understand platform capabilities before building cross-platform discount logic.
+
+## Value Types
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| Percentage | Yes | Yes | Yes | Yes |
+| Fixed Amount (per order) | Yes | Yes | Yes (`fixed_cart`) | Yes (`cart_fixed`) |
+| Fixed Amount (per item) | Yes | Yes (`per_item_discount`) | Yes (`fixed_product`) | Yes (`by_fixed`) |
+| Free Shipping | Yes | Yes | Yes | Yes |
+| BXGY | Yes | **No** | **No** | Yes |
+| Max shipping price (free ship) | Yes | No | No | No |
+
+## Scope
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| All products | Yes | Yes | Yes | Yes |
+| Specific products | Yes | Yes | Yes | Yes (condition tree) |
+| Product exclusions | Yes | No | Yes | Yes (condition tree) |
+| Collections/Categories | Yes | Yes (categories) | Yes (categories) | Yes (condition tree) |
+| Collection exclusions | Yes | No | Yes | Yes (condition tree) |
+| Variants | Yes | No | No | No |
+
+## Conditions
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| Minimum subtotal | Yes | Yes | Yes | Yes (condition tree) |
+| Minimum quantity | Yes | Yes | No | Yes (condition tree) |
+| Customer eligibility (all) | Yes | No | No | No |
+| Customer segments | Yes | No | No | Yes |
+| Specific customers | Yes | No | Yes (email) | No |
+| Country restriction | Yes | No | No | Partial |
+
+## Limits
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| Total uses | Yes | Yes | Yes | Yes |
+| Uses per customer | Yes | Yes | Yes | Yes |
+| Combine with order discounts | Yes | No | Binary (`individual_use`) | Binary (`stop_rules_processing`) |
+| Combine with product discounts | Yes | No | Binary | Binary |
+| Combine with shipping discounts | Yes | No | Binary | Binary |
+
+## Code Types
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| Static code | Yes | Yes | Yes | Yes |
+| Dynamic codes | Yes | **No** | **No** | Yes |
+| Auto-apply (no code) | Yes | **No** | **No** | Yes |
+
+## Other
+
+| Feature | Shopify | BigCommerce | WooCommerce | Magento |
+|---------|---------|-------------|-------------|---------|
+| Subscription support | Yes | **No** | **No** | Partial |
+| Recurring cycle limit | Yes | No | No | No |
+| Schedule (start/end) | Yes | Yes | Yes | Yes |
+| Timezone | Yes | No | No | No |
+
+## Capability Validation Summary
+
+When you call `adapter.validateCapabilities(incentive)`:
+
+| Platform | Typical Warnings | Typical Errors |
+|----------|-----------------|----------------|
+| **Shopify** | None (full support) | None |
+| **BigCommerce** | Dynamic codes, auto-apply, subscription | BXGY |
+| **WooCommerce** | Auto-apply, BXGY, subscription, combine granularity | None (warnings only) |
+| **Magento** | Combine rules (binary), country restrictions | None |
+
+## API Differences
+
+| Aspect | Shopify | BigCommerce | WooCommerce | Magento |
+|--------|---------|-------------|-------------|---------|
+| **Protocol** | GraphQL | REST v2 | REST v3 | REST |
+| **ID format** | GID string | Numeric | Numeric | Numeric |
+| **Date format** | ISO 8601 | RFC 2822 | ISO 8601 | ISO 8601 |
+| **Auth** | Bearer token | X-Auth-Token | Basic (consumer key/secret) | Bearer token |
+| **Discount model** | Separate types | Single coupon | Single coupon | Rule + Coupon(s) |
+
+## Choosing a Strategy
+
+**If you need full cross-platform compatibility:**
+- Stick to percentage and fixed amount discounts with static codes
+- Use `validateCapabilities()` on every platform before creating
+- Handle warnings gracefully in your UI
+
+**If you target Shopify + Magento:**
+- You get full feature support including BXGY, dynamic codes, and auto-apply
+
+**If you target all four platforms:**
+- The common denominator is: percentage/fixed amount, static codes, total/per-customer limits, schedule
+- Use the comparison matrix to build platform-aware UI that disables unsupported features

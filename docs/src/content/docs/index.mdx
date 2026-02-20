@@ -1,0 +1,81 @@
+---
+title: DiscountKit
+description: Universal discount language, platform adapters, and UI primitives for ecommerce.
+template: splash
+hero:
+  tagline: One discount model. Every ecommerce platform. Zero data loss.
+  actions:
+    - text: Get Started
+      link: /guides/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: View on GitHub
+      link: https://github.com/coreyepstein/discountkit
+      icon: external
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Why DiscountKit?
+
+Every ecommerce platform has its own discount API with different field names, data shapes, and capabilities. Building discount management across platforms means writing brittle, platform-specific code that silently drops features when translating between systems.
+
+<CardGrid stagger>
+  <Card title="Universal Discount Atoms" icon="pencil">
+    One type system that captures every platform's capabilities -- percentages,
+    fixed amounts, free shipping, BXGY, subscriptions, and more.
+  </Card>
+  <Card title="Lossless Adapters" icon="puzzle">
+    Platform-specific fields preserved in typed extensions. Round-trip
+    normalization with zero data loss.
+  </Card>
+  <Card title="Capability Validation" icon="approve-check">
+    Know exactly what a platform supports before you create. Warnings for
+    lossy features, errors for unsupported ones.
+  </Card>
+  <Card title="React Primitives" icon="setting">
+    Headless hooks and compound components for building any discount UI,
+    on any platform. Plus a styled UI kit for turnkey solutions.
+  </Card>
+</CardGrid>
+
+## Packages
+
+| Package | Description |
+|---------|-------------|
+| `@discountkit/core` | Universal types, schemas, adapter interface, and test utilities |
+| `@discountkit/shopify` | Shopify Admin GraphQL adapter |
+| `@discountkit/bigcommerce` | BigCommerce REST v2 adapter |
+| `@discountkit/woocommerce` | WooCommerce REST v3 adapter |
+| `@discountkit/magento` | Magento 2 REST adapter |
+| `@discountkit/react` | Headless React hooks and compound components |
+| `@discountkit/ui` | Styled UI kit with theme support |
+
+## Quick Example
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+import { ShopifyAdapter } from "@discountkit/shopify";
+import { BigCommerceAdapter } from "@discountkit/bigcommerce";
+
+// Create a universal discount
+const incentive = createIncentive({
+  title: "Summer Sale 20%",
+  value: { type: "percentage", percentage: 0.2 },
+  code: { type: "static", code: "SUMMER20" },
+});
+
+// Push to Shopify
+const shopify = new ShopifyAdapter({
+  shop: "my-store.myshopify.com",
+  accessToken: "shpat_...",
+});
+await shopify.create(incentive);
+
+// Same discount, different platform
+const bigcommerce = new BigCommerceAdapter({
+  storeHash: "abc123",
+  accessToken: "...",
+});
+await bigcommerce.create(incentive);
+```

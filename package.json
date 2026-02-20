@@ -16,25 +16,80 @@
   },
   "packageManager": "pnpm@9.15.4",
   "scripts": {
-    "build": "pnpm -r run build",
+    "build": "pnpm --filter './packages/**' -r run build",
+    "build:docs": "cd docs && pnpm install && pnpm build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
+    "size": "size-limit",
+    "verify-exports": "node scripts/verify-exports.mjs",
     "clean": "pnpm -r run clean && rm -rf node_modules"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",
+    "@size-limit/preset-small-lib": "^11.0.0",
     "@types/node": "^22.0.0",
     "@vitest/coverage-v8": "^2.1.0",
     "eslint": "^9.0.0",
     "prettier": "^3.4.0",
+    "size-limit": "^11.0.0",
     "tsup": "^8.3.0",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^2.1.0"
-  }
+  },
+  "size-limit": [
+    {
+      "name": "@discountkit/core",
+      "path": "packages/core/dist/index.js",
+      "limit": "15 KB",
+      "ignore": ["zod"]
+    },
+    {
+      "name": "@discountkit/shopify",
+      "path": "packages/shopify/dist/index.js",
+      "limit": "10 KB",
+      "ignore": ["zod", "@discountkit/core"]
+    },
+    {
+      "name": "@discountkit/bigcommerce",
+      "path": "packages/bigcommerce/dist/index.js",
+      "limit": "10 KB",
+      "ignore": ["zod", "@discountkit/core"]
+    },
+    {
+      "name": "@discountkit/woocommerce",
+      "path": "packages/woocommerce/dist/index.js",
+      "limit": "10 KB",
+      "ignore": ["zod", "@discountkit/core"]
+    },
+    {
+      "name": "@discountkit/magento",
+      "path": "packages/magento/dist/index.js",
+      "limit": "10 KB",
+      "ignore": ["zod", "@discountkit/core"]
+    },
+    {
+      "name": "@discountkit/react",
+      "path": "packages/react/dist/index.js",
+      "limit": "15 KB",
+      "ignore": ["zod", "react", "react-dom", "@discountkit/core"]
+    },
+    {
+      "name": "@discountkit/ui (JS)",
+      "path": "packages/ui/dist/index.js",
+      "limit": "30 KB",
+      "ignore": ["zod", "react", "react-dom", "@discountkit/core", "@discountkit/react"]
+    },
+    {
+      "name": "@discountkit/ui (CSS)",
+      "path": "packages/ui/dist/styles.css",
+      "limit": "20 KB"
+    }
+  ]
 }

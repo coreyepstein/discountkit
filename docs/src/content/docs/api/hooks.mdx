@@ -1,0 +1,181 @@
+---
+title: Hooks
+description: API reference for @discountkit/react headless hooks.
+---
+
+All hooks are headless -- they manage state and logic without rendering any UI. Use them with your own components or with the [compound components](/api/components/).
+
+## useIncentive
+
+Form state management for an Incentive.
+
+```typescript
+import { useIncentive } from "@discountkit/react";
+
+function DiscountForm() {
+  const {
+    incentive,  // Current Incentive state
+    setField,   // Update a single field
+    reset,      // Reset to initial state
+    validate,   // Run Zod validation
+    errors,     // Current validation errors
+  } = useIncentive(initialIncentive?);
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `initial` | `Partial<Incentive>` | No | Initial form values |
+
+### Returns: UseIncentiveReturn
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `incentive` | `Incentive` | Current form state |
+| `setField` | `(field, value) => void` | Update a single field |
+| `reset` | `() => void` | Reset to initial values |
+| `validate` | `() => boolean` | Validate against IncentiveSchema |
+| `errors` | `FieldError[]` | Current validation errors |
+
+### FieldError
+
+```typescript
+interface FieldError {
+  path: string;    // Field path (e.g., "value.percentage")
+  message: string; // Error message
+}
+```
+
+## useDiscountAdapter
+
+CRUD operations with loading and error states.
+
+```typescript
+import { useDiscountAdapter } from "@discountkit/react";
+
+function DiscountManager() {
+  const {
+    create,   // Create a discount
+    read,     // Read a discount
+    update,   // Update a discount
+    remove,   // Delete a discount
+    list,     // List discounts
+    loading,  // Loading state per operation
+    error,    // Last error
+    data,     // Last successful response
+  } = useDiscountAdapter(adapter);
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `adapter` | `PlatformAdapter<any>` | Yes | Platform adapter instance |
+
+### Returns: UseDiscountAdapterReturn
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `create` | `(incentive) => Promise<void>` | Create a discount |
+| `read` | `(id) => Promise<void>` | Read a discount by ID |
+| `update` | `(id, incentive) => Promise<void>` | Update a discount |
+| `remove` | `(id) => Promise<void>` | Delete a discount |
+| `list` | `(filters?) => Promise<void>` | List discounts |
+| `loading` | `OperationState` | Loading flags per operation |
+| `error` | `DiscountKitError \| null` | Last error |
+| `data` | `unknown` | Last successful response data |
+
+### OperationState
+
+```typescript
+interface OperationState {
+  create: boolean;
+  read: boolean;
+  update: boolean;
+  remove: boolean;
+  list: boolean;
+}
+```
+
+## useProductSearch
+
+Debounced product/collection search.
+
+```typescript
+import { useProductSearch } from "@discountkit/react";
+
+function ProductPicker() {
+  const {
+    query,      // Current search query
+    setQuery,   // Update search query
+    results,    // Search results
+    loading,    // Loading state
+    error,      // Last error
+  } = useProductSearch(searchFn, options?);
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `searchFn` | `SearchFunction` | Yes | Function that performs the search |
+| `options` | `UseProductSearchOptions` | No | Configuration |
+
+### UseProductSearchOptions
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `debounceMs` | `number` | `300` | Debounce delay |
+| `minChars` | `number` | `2` | Min chars before searching |
+
+## useCapabilityCheck
+
+Real-time platform validation.
+
+```typescript
+import { useCapabilityCheck } from "@discountkit/react";
+
+function CapabilityWarnings() {
+  const {
+    validation,  // ValidationResult
+    warnings,    // Warning[] shortcut
+    errors,      // ValidationIssue[] shortcut
+    isValid,     // boolean shortcut
+  } = useCapabilityCheck(adapter, incentive);
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `adapter` | `PlatformAdapter<any>` | Yes | Platform adapter |
+| `incentive` | `Incentive` | Yes | Incentive to validate |
+
+## useCodeGenerator
+
+Code preview generation.
+
+```typescript
+import { useCodeGenerator } from "@discountkit/react";
+
+function CodePreview() {
+  const {
+    code,       // Generated code string
+    regenerate, // Generate a new code
+    setOptions, // Update generation options
+  } = useCodeGenerator(options?);
+}
+```
+
+### CodeGeneratorOptions
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `prefix` | `string` | `""` | Code prefix |
+| `length` | `number` | `8` | Code length (excluding prefix) |
+| `charset` | `string` | `"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"` | Characters to use |

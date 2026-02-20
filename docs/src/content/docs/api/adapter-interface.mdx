@@ -1,0 +1,179 @@
+---
+title: Adapter Interface
+description: API reference for PlatformAdapter, PlatformResult, and related types.
+---
+
+## PlatformAdapter\<T\>
+
+The universal interface that every platform adapter implements.
+
+```typescript
+import type { PlatformAdapter } from "@discountkit/core";
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `platform` | `string` (readonly) | Platform identifier (e.g., `"shopify"`) |
+
+### Methods
+
+#### create(incentive)
+
+Creates a discount on the platform from a universal incentive.
+
+```typescript
+create(incentive: Incentive): Promise<PlatformResult<T>>
+```
+
+#### read(id)
+
+Reads a single discount by its platform-specific ID.
+
+```typescript
+read(id: string): Promise<PlatformResult<T>>
+```
+
+#### update(id, incentive)
+
+Updates an existing discount.
+
+```typescript
+update(id: string, incentive: Incentive): Promise<PlatformResult<T>>
+```
+
+#### delete(id)
+
+Deletes a discount.
+
+```typescript
+delete(id: string): Promise<PlatformResult<boolean>>
+```
+
+#### list(filters?)
+
+Lists discounts with optional filters.
+
+```typescript
+list(filters?: ListFilters): Promise<PlatformResult<T[]>>
+```
+
+#### toNormalized(platformDiscount)
+
+Converts a platform-native discount to the universal Incentive model.
+
+```typescript
+toNormalized(platformDiscount: T): Incentive
+```
+
+#### fromNormalized(incentive)
+
+Converts a universal Incentive to the platform's native format.
+
+```typescript
+fromNormalized(incentive: Incentive): T
+```
+
+#### validateCapabilities(incentive)
+
+Validates whether the platform can represent all features of an incentive.
+
+```typescript
+validateCapabilities(incentive: Incentive): ValidationResult
+```
+
+## PlatformResult\<T\>
+
+Discriminated union for API operation results.
+
+```typescript
+type PlatformResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: DiscountKitError };
+```
+
+**Usage:**
+
+```typescript
+const result = await adapter.create(incentive);
+if (result.success) {
+  // result.data is T
+  console.log(result.data);
+} else {
+  // result.error is DiscountKitError
+  console.error(result.error.message);
+}
+```
+
+## ValidationResult
+
+Result of capability validation.
+
+```typescript
+interface ValidationResult {
+  valid: boolean;
+  warnings: Warning[];
+  errors: ValidationIssue[];
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `valid` | `boolean` | `true` if zero errors (warnings are OK) |
+| `warnings` | `Warning[]` | Features that will be silently dropped |
+| `errors` | `ValidationIssue[]` | Features that cannot be represented |
+
+## Warning
+
+```typescript
+interface Warning {
+  feature: string;   // e.g., "code.dynamic"
+  message: string;
+}
+```
+
+## ValidationIssue
+
+```typescript
+interface ValidationIssue {
+  feature: string;   // e.g., "value.bxgy"
+  message: string;
+}
+```
+
+## ListFilters
+
+```typescript
+interface ListFilters {
+  status?: string;
+  createdAfter?: Date;
+  createdBefore?: Date;
+  limit?: number;
+  cursor?: string;
+}
+```
+
+## Test Utilities
+
+### createMockAdapter()
+
+Creates a mock adapter for testing.
+
+```typescript
+import { createMockAdapter } from "@discountkit/core";
+
+const mock = createMockAdapter();
+const result = await mock.create(incentive);
+```
+
+### assertIncentiveRoundTrip()
+
+Validates that an incentive survives normalization without data loss.
+
+```typescript
+import { assertIncentiveRoundTrip } from "@discountkit/core";
+
+// Throws if round-trip loses data
+assertIncentiveRoundTrip(adapter, incentive);
+```

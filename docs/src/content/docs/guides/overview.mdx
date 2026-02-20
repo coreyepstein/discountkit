@@ -1,0 +1,66 @@
+---
+title: Overview
+description: What DiscountKit is, what problems it solves, and how it works.
+---
+
+DiscountKit is an open-source TypeScript library that provides a **universal discount language** for ecommerce. It normalizes the wildly different discount APIs across Shopify, BigCommerce, WooCommerce, and Magento into a single, type-safe representation -- with zero data loss.
+
+## The Problem
+
+Every ecommerce platform defines discounts differently:
+
+- **Shopify** uses GraphQL mutations with separate endpoints for code-based vs. automatic discounts, and different mutations for percentage, fixed, free shipping, and BXGY.
+- **BigCommerce** uses a REST v2 Coupons API with 6 coupon types, numeric IDs, and `applies_to.ids=[0]` to mean "all products."
+- **WooCommerce** uses REST v3 with a single boolean `individual_use` for combine rules (vs. Shopify's per-type granularity).
+- **Magento** separates sales rules from coupons entirely -- one rule can have many coupon codes, and targeting uses a nested condition tree.
+
+Building discount management that works across platforms means writing and maintaining four separate implementations that silently drop features when translating between systems.
+
+## The Solution
+
+DiscountKit introduces **universal discount atoms** -- a composable type system that captures every platform's capabilities:
+
+| Atom | What it describes |
+|------|-------------------|
+| **Value** | The discount amount: percentage, fixed amount, free shipping, or BXGY |
+| **Scope** | What products/collections the discount targets |
+| **Conditions** | Prerequisites: minimum subtotal, quantity, customer eligibility, country |
+| **Limits** | Usage caps and combination rules |
+| **Schedule** | Start date, end date, timezone |
+| **Code** | Static code, dynamic generation, or auto-apply |
+| **Subscription** | Whether it applies to one-time, subscription, or both |
+
+These atoms compose into an **Incentive** -- the universal discount object. Platform **adapters** handle bidirectional conversion between incentives and platform-native formats, preserving platform-specific fields in typed extensions.
+
+## Architecture
+
+```
+                    Universal Model
+                   ┌─────────────────┐
+                   │    Incentive     │
+                   │  (Zod schemas)   │
+                   └────────┬────────┘
+                            │
+              ┌─────────────┼─────────────┐
+              │             │             │
+        ┌─────┴─────┐ ┌────┴────┐ ┌─────┴─────┐
+        │  Shopify   │ │ BigComm │ │   Woo     │ ...
+        │  Adapter   │ │ Adapter │ │  Adapter  │
+        └─────┬─────┘ └────┬────┘ └─────┬─────┘
+              │             │             │
+        Platform APIs    Platform APIs  Platform APIs
+```
+
+## Key Design Decisions
+
+1. **Zod schemas** for runtime validation and static type inference. Every field is documented with platform-specific notes.
+2. **Zero data loss** via round-trip testing. Platform-specific fields that don't map to universal atoms are preserved in `extensions.<platform>`.
+3. **Capability validation** before creation. Each adapter reports what it supports, what it drops silently, and what it can't do at all.
+4. **Headless-first React** with hooks and compound components (Radix UI pattern). The styled UI kit builds on top -- you can use either layer.
+5. **Minimal dependencies** -- adapters use native `fetch`, no SDK dependencies.
+
+## Next Steps
+
+- [Quick Start](/guides/getting-started/) -- Install and create your first cross-platform discount
+- [Universal Language](/guides/universal-language/) -- Deep dive into atoms and the Incentive model
+- [Platform Comparison](/adapters/comparison/) -- See exactly what each platform supports

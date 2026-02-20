@@ -1,0 +1,103 @@
+---
+title: Shopify Adapter
+description: Shopify Admin GraphQL adapter for DiscountKit.
+---
+
+The Shopify adapter uses the **Shopify Admin GraphQL API** to manage discounts. It supports all discount types including code-based, automatic, percentage, fixed amount, free shipping, and BXGY.
+
+## Installation
+
+```bash
+pnpm add @discountkit/core @discountkit/shopify
+```
+
+## Configuration
+
+```typescript
+import { ShopifyAdapter } from "@discountkit/shopify";
+
+const adapter = new ShopifyAdapter({
+  shop: "my-store.myshopify.com",
+  accessToken: "shpat_...",
+  apiVersion: "2025-01",  // Optional, defaults to latest stable
+});
+```
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `shop` | `string` | Yes | Shopify store domain |
+| `accessToken` | `string` | Yes | Admin API access token |
+| `apiVersion` | `string` | No | API version (e.g., `"2025-01"`) |
+
+## Mutation Routing
+
+The adapter automatically selects the correct GraphQL mutation based on the incentive:
+
+| Value Type | Code Type | Mutation |
+|------------|-----------|----------|
+| percentage/fixed_amount | static/dynamic | `discountCodeBasicCreate` |
+| free_shipping | static/dynamic | `discountCodeFreeShippingCreate` |
+| bxgy | static/dynamic | `discountCodeBxgyCreate` |
+| percentage/fixed_amount | auto_apply | `discountAutomaticBasicCreate` |
+| free_shipping | auto_apply | `discountAutomaticFreeShippingCreate` |
+| bxgy | auto_apply | `discountAutomaticBxgyCreate` |
+
+## Capabilities
+
+Shopify supports all universal atoms. `validateCapabilities()` returns no errors for any valid incentive.
+
+## Extensions
+
+Shopify-specific fields are preserved in `extensions.shopify`:
+
+```typescript
+const result = await adapter.read("gid://shopify/DiscountCodeNode/123");
+if (result.success) {
+  const normalized = adapter.toNormalized(result.data);
+  console.log(normalized.extensions?.shopify);
+  // Platform-specific fields preserved here
+}
+```
+
+## GraphQL Queries
+
+All GraphQL queries are exported as template strings for advanced usage:
+
+```typescript
+import {
+  DISCOUNT_CODE_BASIC_CREATE,
+  DISCOUNT_NODES_LIST_QUERY,
+} from "@discountkit/shopify";
+```
+
+## Example
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+import { ShopifyAdapter } from "@discountkit/shopify";
+
+const adapter = new ShopifyAdapter({
+  shop: "my-store.myshopify.com",
+  accessToken: "shpat_...",
+});
+
+// Create a BXGY auto-apply discount
+const incentive = createIncentive({
+  title: "Buy 2 Get 1 Free",
+  value: {
+    type: "bxgy",
+    customerBuys: {
+      quantity: 2,
+      items: { type: "collections", ids: ["gid://shopify/Collection/1"] },
+    },
+    customerGets: {
+      quantity: 1,
+      items: { type: "collections", ids: ["gid://shopify/Collection/1"] },
+      value: { type: "percentage", percentage: 1.0 },
+    },
+  },
+  code: { type: "auto_apply" },
+});
+
+const result = await adapter.create(incentive);
+```

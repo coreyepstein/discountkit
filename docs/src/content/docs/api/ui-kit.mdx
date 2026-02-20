@@ -1,0 +1,162 @@
+---
+title: Styled UI Kit
+description: API reference for @discountkit/ui styled components and theme system.
+---
+
+The styled UI kit builds on `@discountkit/react` compound components, adding a CSS custom properties theme system and pre-styled components.
+
+## Installation
+
+```bash
+pnpm add @discountkit/ui
+```
+
+**Important:** Import the stylesheet in your app:
+
+```typescript
+import "@discountkit/ui/styles.css";
+```
+
+## ThemeProvider
+
+Provides theme context to all styled components.
+
+```tsx
+import { ThemeProvider } from "@discountkit/ui";
+
+<ThemeProvider defaultTheme="dark">
+  <App />
+</ThemeProvider>
+```
+
+### Props: ThemeProviderProps
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `defaultTheme` | `Theme` | `"system"` | Initial theme |
+| `children` | `ReactNode` | -- | App content |
+
+### Theme
+
+```typescript
+type Theme = "light" | "dark" | "system";
+```
+
+### useTheme
+
+Access theme context:
+
+```typescript
+import { useTheme } from "@discountkit/ui";
+
+function ThemeToggle() {
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  return (
+    <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+      Current: {resolvedTheme}
+    </button>
+  );
+}
+```
+
+## StyledIncentiveForm
+
+Pre-styled discount form with all sub-components.
+
+```tsx
+import { StyledIncentiveForm } from "@discountkit/ui";
+import "@discountkit/ui/styles.css";
+
+<StyledIncentiveForm onSubmit={handleSubmit}>
+  <StyledIncentiveForm.Value />
+  <StyledIncentiveForm.Scope />
+  <StyledIncentiveForm.Conditions />
+  <StyledIncentiveForm.Limits />
+  <StyledIncentiveForm.Schedule />
+  <StyledIncentiveForm.Code />
+  <StyledIncentiveForm.Subscription />
+  <StyledIncentiveForm.Capabilities adapter={adapter} />
+  <button type="submit" className="dk-button">Create Discount</button>
+</StyledIncentiveForm>
+```
+
+### Sub-Components
+
+All sub-components mirror the headless `IncentiveForm` API with added styling:
+
+| Component | Description |
+|-----------|-------------|
+| `StyledIncentiveForm.Value` | Styled value type selector and inputs |
+| `StyledIncentiveForm.Scope` | Styled scope targeting with search + multiselect |
+| `StyledIncentiveForm.Conditions` | Styled condition inputs |
+| `StyledIncentiveForm.Limits` | Styled limit inputs with toggles |
+| `StyledIncentiveForm.Schedule` | Styled date pickers |
+| `StyledIncentiveForm.Code` | Styled code input with generation |
+| `StyledIncentiveForm.Subscription` | Styled subscription toggles |
+| `StyledIncentiveForm.Capabilities` | Styled validation warnings/errors |
+
+## CSS Custom Properties
+
+The theme system uses CSS custom properties. Override them for custom themes:
+
+```css
+/* Custom theme */
+[data-dk-theme="custom"] {
+  --dk-bg: #1a1a2e;
+  --dk-bg-secondary: #16213e;
+  --dk-bg-tertiary: #0f3460;
+  --dk-text: #e0e0e0;
+  --dk-text-secondary: #a0a0a0;
+  --dk-border: #2a2a4a;
+  --dk-primary: #e94560;
+  --dk-primary-hover: #c73e55;
+  --dk-error: #ff4757;
+  --dk-warning: #ffa502;
+  --dk-success: #2ed573;
+  --dk-radius: 8px;
+  --dk-radius-lg: 12px;
+  --dk-font: "Inter", system-ui, sans-serif;
+  --dk-transition: 150ms ease;
+}
+```
+
+### Available Properties
+
+| Property | Description |
+|----------|-------------|
+| `--dk-bg` | Primary background |
+| `--dk-bg-secondary` | Secondary background (inputs, cards) |
+| `--dk-bg-tertiary` | Tertiary background (hover states) |
+| `--dk-text` | Primary text color |
+| `--dk-text-secondary` | Secondary text color |
+| `--dk-border` | Border color |
+| `--dk-primary` | Primary accent color |
+| `--dk-primary-hover` | Primary accent hover |
+| `--dk-error` | Error color |
+| `--dk-warning` | Warning color |
+| `--dk-success` | Success color |
+| `--dk-radius` | Default border radius |
+| `--dk-radius-lg` | Large border radius |
+| `--dk-font` | Font family |
+| `--dk-transition` | Default transition timing |
+
+## CSS Classes
+
+For custom elements, use these utility classes:
+
+| Class | Description |
+|-------|-------------|
+| `dk-button` | Primary button styling |
+| `dk-button-secondary` | Secondary button styling |
+| `dk-input` | Input field styling |
+| `dk-select` | Select dropdown styling |
+| `dk-label` | Label styling |
+| `dk-card` | Card container styling |
+
+## Bundle Size
+
+The UI kit is designed to be lightweight:
+
+- CSS: ~22KB (uncompressed), ~4KB gzipped
+- JS: ~31KB (uncompressed), ~8KB gzipped
+- **Total: less than 15KB gzipped**

@@ -1,0 +1,252 @@
+---
+title: Universal Language
+description: Deep dive into the universal discount atoms that compose into Incentives.
+---
+
+DiscountKit's universal language is built on **atoms** -- composable building blocks that represent every aspect of a discount. These atoms compose into an **Incentive**, the central type that all adapters understand.
+
+All schemas are defined with [Zod](https://zod.dev/) for runtime validation and static TypeScript inference.
+
+## Incentive
+
+The top-level type that composes all atoms:
+
+```typescript
+import type { Incentive } from "@discountkit/core";
+
+const incentive: Incentive = {
+  id: "dk_abc123",
+  title: "Summer Sale",
+  status: "active",         // "active" | "expired" | "scheduled" | "draft"
+  value: { ... },           // What the discount gives
+  scope: { ... },           // What products it targets
+  conditions: [{ ... }],    // Prerequisites
+  limit: { ... },           // Usage caps
+  schedule: { ... },        // Timing
+  code: { ... },            // How customers apply it
+  subscription: { ... },    // One-time vs. recurring
+  platformId: "...",        // Platform-specific ID (optional)
+  platform: "shopify",      // Platform identifier (optional)
+  extensions: { ... },      // Platform-specific extras (optional)
+};
+```
+
+## Value
+
+The discount amount. Four types:
+
+### Percentage
+
+```typescript
+{ type: "percentage", percentage: 0.2 }  // 20% off
+```
+
+The `percentage` field is a decimal between 0 and 1.
+
+### Fixed Amount
+
+```typescript
+{
+  type: "fixed_amount",
+  amount: 10.00,
+  currency: "USD",
+  appliesOnEachItem: false  // Optional: per-item or per-order
+}
+```
+
+### Free Shipping
+
+```typescript
+{
+  type: "free_shipping",
+  maxShippingPrice: 50.00  // Optional: cap on shipping value
+}
+```
+
+### Buy X Get Y (BXGY)
+
+```typescript
+{
+  type: "bxgy",
+  customerBuys: {
+    quantity: 2,
+    items: { type: "products", ids: ["prod_123"] }
+  },
+  customerGets: {
+    quantity: 1,
+    items: { type: "products", ids: ["prod_456"] },
+    value: { type: "percentage", percentage: 1.0 }  // 100% = free
+  }
+}
+```
+
+:::note
+BXGY is not supported by BigCommerce or WooCommerce. Use `validateCapabilities()` to check before creating.
+:::
+
+## Scope
+
+What products the discount targets:
+
+| Type | Description |
+|------|-------------|
+| `all` | Applies to all products |
+| `products` | Specific product IDs (with optional exclusions) |
+| `collections` | Specific collection IDs (with optional exclusions) |
+| `variants` | Specific variant IDs |
+
+```typescript
+// All products
+{ type: "all" }
+
+// Specific products, excluding some
+{
+  type: "products",
+  ids: ["prod_1", "prod_2"],
+  excluded: ["prod_3"]
+}
+
+// Specific collections
+{
+  type: "collections",
+  ids: ["col_summer", "col_sale"],
+}
+```
+
+## Conditions
+
+Prerequisites that must be met. An array of conditions -- all must pass:
+
+### Minimum Subtotal
+
+```typescript
+{ type: "minimum_subtotal", amount: 50.00, currency: "USD" }
+```
+
+### Minimum Quantity
+
+```typescript
+{ type: "minimum_quantity", quantity: 3 }
+```
+
+### Customer Eligibility
+
+```typescript
+{
+  type: "customer_eligibility",
+  eligibility: "segments",  // "all" | "segments" | "specific"
+  segmentIds: ["vip", "wholesale"]
+}
+```
+
+### Country Restriction
+
+```typescript
+{
+  type: "country_restriction",
+  mode: "include",  // "include" | "exclude"
+  countryCodes: ["US", "CA", "GB"]
+}
+```
+
+## Limits
+
+Usage caps and combination rules:
+
+```typescript
+{
+  totalUses: 1000,           // Max total redemptions
+  usesPerCustomer: 1,        // Max per customer
+  combinesWith: {
+    orderDiscounts: true,    // Can combine with order-level discounts
+    productDiscounts: false, // Cannot combine with product-level discounts
+    shippingDiscounts: true, // Can combine with shipping discounts
+  }
+}
+```
+
+:::note
+WooCommerce only supports a single `individual_use` boolean, which maps to all three `combinesWith` fields being the same value.
+:::
+
+## Schedule
+
+When the discount is active:
+
+```typescript
+{
+  startsAt: new Date("2026-06-01T00:00:00Z"),
+  endsAt: new Date("2026-08-31T23:59:59Z"),  // Optional
+  timezone: "America/New_York"                 // Optional
+}
+```
+
+## Code
+
+How customers apply the discount:
+
+```typescript
+// Static code
+{ type: "static", code: "SUMMER20" }
+
+// Dynamic (auto-generated) codes
+{ type: "dynamic", prefix: "SUMMER" }
+
+// Auto-applied (no code needed)
+{ type: "auto_apply" }
+```
+
+:::note
+BigCommerce does not support dynamic codes or auto-apply. WooCommerce does not support auto-apply.
+:::
+
+## Subscription
+
+Whether it applies to one-time purchases, subscriptions, or both:
+
+```typescript
+{
+  appliesOnOneTimePurchase: true,
+  appliesOnSubscription: true,
+  recurringCycleLimit: 3  // Optional: limit recurring cycles
+}
+```
+
+## Extensions
+
+Platform-specific fields that don't map to universal atoms:
+
+```typescript
+{
+  extensions: {
+    shopify: {
+      // Shopify-specific fields preserved here
+    },
+    bigcommerce: {
+      // BigCommerce-specific fields preserved here
+    }
+  }
+}
+```
+
+Extensions ensure **zero data loss** during round-trip normalization. When you read a discount from Shopify, convert to universal, and convert back -- nothing is lost.
+
+## Validation
+
+All schemas are Zod schemas, so you can validate at runtime:
+
+```typescript
+import { IncentiveSchema } from "@discountkit/core";
+
+const result = IncentiveSchema.safeParse(data);
+if (result.success) {
+  const incentive = result.data; // Type-safe Incentive
+} else {
+  console.error(result.error.issues);
+}
+```
+
+## Next Steps
+
+- [Platform Comparison](/adapters/comparison/) -- See how atoms map to each platform
+- [Adapter Interface](/api/adapter-interface/) -- How adapters use these atoms

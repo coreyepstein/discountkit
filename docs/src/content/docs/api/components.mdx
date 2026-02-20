@@ -1,0 +1,196 @@
+---
+title: Compound Components
+description: API reference for @discountkit/react headless compound components.
+---
+
+DiscountKit's compound components follow the [Radix UI](https://www.radix-ui.com/) pattern -- unstyled, composable, and accessible. They render semantic HTML with `data-dk-*` attributes for styling hooks.
+
+## IncentiveForm
+
+Root component that provides form context to all sub-components.
+
+```tsx
+import { IncentiveForm } from "@discountkit/react";
+
+<IncentiveForm
+  initialIncentive={incentive}
+  onSubmit={(incentive) => console.log(incentive)}
+  onChange={(incentive) => console.log(incentive)}
+>
+  <IncentiveForm.Value />
+  <IncentiveForm.Scope />
+  <IncentiveForm.Conditions />
+  <IncentiveForm.Limits />
+  <IncentiveForm.Schedule />
+  <IncentiveForm.Code />
+  <IncentiveForm.Subscription />
+  <IncentiveForm.Capabilities adapter={adapter} />
+  <button type="submit">Create</button>
+</IncentiveForm>
+```
+
+### Props: IncentiveFormProps
+
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `initialIncentive` | `Partial<Incentive>` | No | Initial form values |
+| `onSubmit` | `(incentive: Incentive) => void` | No | Submit handler |
+| `onChange` | `(incentive: Incentive) => void` | No | Change handler |
+| `children` | `ReactNode` | Yes | Sub-components |
+
+## Sub-Components
+
+All sub-components must be rendered inside `<IncentiveForm>`. They access form state through context.
+
+### IncentiveForm.Value
+
+Renders value type selection and amount inputs.
+
+```tsx
+<IncentiveForm.Value />
+```
+
+**Data attributes:**
+- `data-dk-value` -- Root element
+- `data-dk-value-type` -- Type selector
+- `data-dk-value-amount` -- Amount input
+
+### IncentiveForm.Scope
+
+Renders product/collection targeting controls.
+
+```tsx
+<IncentiveForm.Scope />
+```
+
+**Data attributes:**
+- `data-dk-scope` -- Root element
+- `data-dk-scope-type` -- Type selector
+- `data-dk-scope-products` -- Product list
+
+### IncentiveForm.Conditions
+
+Renders condition inputs (minimum subtotal, quantity, eligibility).
+
+```tsx
+<IncentiveForm.Conditions />
+```
+
+**Data attributes:**
+- `data-dk-conditions` -- Root element
+- `data-dk-condition` -- Individual condition
+
+### IncentiveForm.Limits
+
+Renders usage limit and combination rule inputs.
+
+```tsx
+<IncentiveForm.Limits />
+```
+
+**Data attributes:**
+- `data-dk-limits` -- Root element
+- `data-dk-limits-total` -- Total uses input
+- `data-dk-limits-per-customer` -- Per-customer input
+- `data-dk-limits-combines` -- Combination toggles
+
+### IncentiveForm.Schedule
+
+Renders start/end date inputs.
+
+```tsx
+<IncentiveForm.Schedule />
+```
+
+**Data attributes:**
+- `data-dk-schedule` -- Root element
+- `data-dk-schedule-start` -- Start date input
+- `data-dk-schedule-end` -- End date input
+
+### IncentiveForm.Code
+
+Renders code type selection and code input.
+
+```tsx
+<IncentiveForm.Code />
+```
+
+**Data attributes:**
+- `data-dk-code` -- Root element
+- `data-dk-code-type` -- Type selector
+- `data-dk-code-input` -- Code input
+
+### IncentiveForm.Subscription
+
+Renders subscription toggle controls.
+
+```tsx
+<IncentiveForm.Subscription />
+```
+
+**Data attributes:**
+- `data-dk-subscription` -- Root element
+
+### IncentiveForm.Capabilities
+
+Renders real-time capability validation warnings/errors.
+
+```tsx
+<IncentiveForm.Capabilities adapter={adapter} />
+```
+
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `adapter` | `PlatformAdapter<any>` | Yes | Adapter to validate against |
+
+**Data attributes:**
+- `data-dk-capabilities` -- Root element
+- `data-dk-capability-warning` -- Warning item
+- `data-dk-capability-error` -- Error item
+
+## asChild Pattern
+
+All sub-components support the `asChild` prop for DOM element composition:
+
+```tsx
+<IncentiveForm.Value asChild>
+  <div className="my-custom-wrapper">
+    {/* IncentiveForm.Value renders its children here */}
+  </div>
+</IncentiveForm.Value>
+```
+
+## Slot
+
+Low-level primitive for the `asChild` pattern:
+
+```typescript
+import { Slot } from "@discountkit/react";
+
+// Merges props onto the child element
+<Slot className="extra" onClick={handler}>
+  <button className="base">Click</button>
+</Slot>
+// Renders: <button className="base extra" onClick={handler}>Click</button>
+```
+
+## useIncentiveFormContext
+
+Access form context from custom sub-components:
+
+```typescript
+import { useIncentiveFormContext } from "@discountkit/react";
+
+function CustomField() {
+  const { incentive, setField } = useIncentiveFormContext();
+  return <input value={incentive.title} onChange={...} />;
+}
+```
+
+## Accessibility
+
+All interactive elements include:
+- Appropriate ARIA roles and labels
+- Keyboard navigation support
+- Focus management
+- Screen reader announcements for validation state

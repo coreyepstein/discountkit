@@ -1,0 +1,146 @@
+---
+title: Core Types
+description: API reference for @discountkit/core types, schemas, and factory functions.
+---
+
+## Schemas
+
+All schemas are [Zod](https://zod.dev/) schemas that provide both runtime validation and TypeScript type inference.
+
+### IncentiveSchema
+
+The top-level schema composing all atoms.
+
+```typescript
+import { IncentiveSchema } from "@discountkit/core";
+import type { Incentive } from "@discountkit/core";
+
+// Runtime validation
+const result = IncentiveSchema.safeParse(data);
+
+// Type inference
+type Incentive = z.infer<typeof IncentiveSchema>;
+```
+
+**Fields:**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier |
+| `title` | `string` | Yes | Human-readable title |
+| `status` | `IncentiveStatus` | Yes | `"active"` \| `"expired"` \| `"scheduled"` \| `"draft"` |
+| `value` | `Value` | Yes | Discount amount |
+| `scope` | `Scope` | Yes | Product targeting |
+| `conditions` | `Condition[]` | Yes | Prerequisites (can be empty) |
+| `limit` | `Limit` | Yes | Usage caps (can be empty object) |
+| `schedule` | `Schedule` | Yes | Timing |
+| `code` | `Code` | Yes | Code type |
+| `subscription` | `Subscription` | Yes | One-time/recurring |
+| `platformId` | `string` | No | Platform-specific ID |
+| `platform` | `string` | No | Platform identifier |
+| `extensions` | `Record<string, unknown>` | No | Platform-specific extras |
+
+### ValueSchema
+
+Discriminated union on `type`:
+
+- `PercentageValueSchema` -- `{ type: "percentage", percentage: number }`
+- `FixedAmountValueSchema` -- `{ type: "fixed_amount", amount: number, currency: string, appliesOnEachItem?: boolean }`
+- `FreeShippingValueSchema` -- `{ type: "free_shipping", maxShippingPrice?: number }`
+- `BxgyValueSchema` -- `{ type: "bxgy", customerBuys: BxgyCustomerBuys, customerGets: BxgyCustomerGets }`
+
+### ScopeSchema
+
+Discriminated union on `type`:
+
+- `AllScopeSchema` -- `{ type: "all" }`
+- `ProductsScopeSchema` -- `{ type: "products", ids: string[], excluded?: string[] }`
+- `CollectionsScopeSchema` -- `{ type: "collections", ids: string[], excluded?: string[] }`
+- `VariantsScopeSchema` -- `{ type: "variants", ids: string[] }`
+
+### ConditionSchema
+
+Discriminated union on `type`:
+
+- `MinimumSubtotalConditionSchema` -- `{ type: "minimum_subtotal", amount: number, currency: string }`
+- `MinimumQuantityConditionSchema` -- `{ type: "minimum_quantity", quantity: number }`
+- `CustomerEligibilityConditionSchema` -- `{ type: "customer_eligibility", eligibility: "all" | "segments" | "specific", segmentIds?: string[], customerIds?: string[] }`
+- `CountryRestrictionConditionSchema` -- `{ type: "country_restriction", mode: "include" | "exclude", countryCodes: string[] }`
+
+### LimitSchema
+
+```typescript
+{
+  totalUses?: number;
+  usesPerCustomer?: number;
+  combinesWith?: CombinesWith;
+}
+```
+
+### CombinesWithSchema
+
+```typescript
+{
+  orderDiscounts?: boolean;
+  productDiscounts?: boolean;
+  shippingDiscounts?: boolean;
+}
+```
+
+### ScheduleSchema
+
+```typescript
+{
+  startsAt: Date;
+  endsAt?: Date;
+  timezone?: string;
+}
+```
+
+### CodeSchema
+
+Discriminated union on `type`:
+
+- `{ type: "static", code: string }`
+- `{ type: "dynamic", prefix?: string }`
+- `{ type: "auto_apply" }`
+
+### SubscriptionSchema
+
+```typescript
+{
+  appliesOnOneTimePurchase: boolean;
+  appliesOnSubscription: boolean;
+  recurringCycleLimit?: number;
+}
+```
+
+## Factory
+
+### createIncentive()
+
+Creates a new `Incentive` with sensible defaults.
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+
+const incentive = createIncentive({
+  title: "My Discount",
+  value: { type: "percentage", percentage: 0.25 },
+});
+```
+
+**Defaults:**
+
+| Field | Default |
+|-------|---------|
+| `id` | Auto-generated (`dk_<timestamp>_<counter>`) |
+| `title` | `"Untitled Discount"` |
+| `status` | `"draft"` |
+| `value` | `{ type: "percentage", percentage: 0.1 }` |
+| `scope` | `{ type: "all" }` |
+| `conditions` | `[]` |
+| `limit` | `{}` |
+| `schedule` | `{ startsAt: new Date() }` |
+| `code` | `{ type: "static", code: "" }` |
+| `subscription` | `{ appliesOnOneTimePurchase: true, appliesOnSubscription: false }` |

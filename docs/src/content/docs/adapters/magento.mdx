@@ -1,0 +1,104 @@
+---
+title: Magento Adapter
+description: Magento 2 REST adapter for DiscountKit.
+---
+
+The Magento adapter uses the **Magento 2 REST API** (`/rest/V1/salesRules` and `/rest/V1/coupons`). Magento uniquely separates sales rules from coupon codes -- one rule can have many coupons.
+
+## Installation
+
+```bash
+pnpm add @discountkit/core @discountkit/magento
+```
+
+## Configuration
+
+```typescript
+import { MagentoAdapter } from "@discountkit/magento";
+
+const adapter = new MagentoAdapter({
+  baseUrl: "https://my-store.com",
+  accessToken: "...",
+});
+```
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `baseUrl` | `string` | Yes | Magento store base URL |
+| `accessToken` | `string` | Yes | Admin API bearer token |
+
+## Two-Step Creation
+
+Magento requires a two-step process for code-based discounts:
+
+1. **Create the sales rule** (`POST /rest/V1/salesRules`)
+2. **Create the coupon code** (`POST /rest/V1/coupons`)
+
+The adapter handles this automatically -- `create()` performs both steps.
+
+## Action Type Mapping
+
+| Magento Simple Action | Universal Value Type |
+|----------------------|---------------------|
+| `by_percent` | `percentage` |
+| `by_fixed` | `fixed_amount` (appliesOnEachItem: true) |
+| `cart_fixed` | `fixed_amount` (appliesOnEachItem: false) |
+| `buy_x_get_y` | `bxgy` |
+
+## Code Type Mapping
+
+| Universal Code Type | Magento Mapping |
+|--------------------|-----------------|
+| `auto_apply` | `coupon_type: NO_COUPON` |
+| `dynamic` | `use_auto_generation: true` |
+| `static` | `use_auto_generation: false` + explicit coupon |
+
+## Condition Tree
+
+Magento uses a nested condition tree for product/collection targeting. The adapter parses common cases:
+
+- Product ID conditions
+- Category ID conditions
+- Subtotal conditions
+
+Complex condition trees are preserved in extensions for round-trip fidelity.
+
+## Capabilities
+
+| Feature | Supported | Notes |
+|---------|-----------|-------|
+| Percentage | Yes | |
+| Fixed Amount | Yes | Per-item and per-cart |
+| Free Shipping | Yes | Via `simple_free_shipping` flag |
+| BXGY | Yes | Via `buy_x_get_y` action |
+| Static Codes | Yes | |
+| Dynamic Codes | Yes | Via `use_auto_generation` |
+| Auto-Apply | Yes | Via `NO_COUPON` type |
+| Combine Rules | **Partial** | `stop_rules_processing` (binary) |
+| Country Restrictions | **Partial** | Warning: limited support |
+
+## Example
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+import { MagentoAdapter } from "@discountkit/magento";
+
+const adapter = new MagentoAdapter({
+  baseUrl: "https://my-store.com",
+  accessToken: "...",
+});
+
+// Auto-applied 15% off -- no coupon code needed
+const incentive = createIncentive({
+  title: "Auto 15% Off",
+  value: { type: "percentage", percentage: 0.15 },
+  code: { type: "auto_apply" },
+  scope: {
+    type: "collections",
+    ids: ["category_42"],
+  },
+});
+
+const result = await adapter.create(incentive);
+// Adapter creates sales rule with coupon_type: NO_COUPON
+```

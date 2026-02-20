@@ -1,0 +1,128 @@
+---
+title: Errors
+description: API reference for DiscountKit error hierarchy.
+---
+
+DiscountKit provides a structured error hierarchy for platform operations.
+
+## Error Hierarchy
+
+```
+DiscountKitError (base)
+├── PlatformError      -- Platform API failures
+├── ValidationError    -- Schema validation failures
+└── UnsupportedFeatureError -- Feature not supported by platform
+```
+
+## DiscountKitError
+
+Base error class. All DiscountKit errors extend this.
+
+```typescript
+import { DiscountKitError } from "@discountkit/core";
+
+try {
+  await adapter.create(incentive);
+} catch (err) {
+  if (err instanceof DiscountKitError) {
+    console.error(err.message);
+    console.error(err.code);    // Error code string
+  }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `message` | `string` | Human-readable error message |
+| `code` | `string` | Machine-readable error code |
+| `cause` | `unknown` | Original error (if wrapping) |
+
+## PlatformError
+
+Thrown when a platform API call fails.
+
+```typescript
+import { PlatformError } from "@discountkit/core";
+
+const result = await adapter.create(incentive);
+if (!result.success && result.error instanceof PlatformError) {
+  console.error(result.error.platform);     // "shopify"
+  console.error(result.error.statusCode);   // 422
+  console.error(result.error.platformErrors); // Platform-specific error details
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `platform` | `string` | Platform identifier |
+| `statusCode` | `number` | HTTP status code (if applicable) |
+| `platformErrors` | `unknown[]` | Raw platform error objects |
+
+## ValidationError
+
+Thrown when input fails Zod schema validation.
+
+```typescript
+import { ValidationError } from "@discountkit/core";
+
+try {
+  IncentiveSchema.parse(invalidData);
+} catch (err) {
+  if (err instanceof ValidationError) {
+    console.error(err.issues); // Zod validation issues
+  }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `issues` | `ZodIssue[]` | Array of validation issues |
+
+## UnsupportedFeatureError
+
+Thrown when an incentive uses a feature the target platform cannot represent.
+
+```typescript
+import { UnsupportedFeatureError } from "@discountkit/core";
+
+// This is what validateCapabilities() checks for
+const validation = adapter.validateCapabilities(incentive);
+if (!validation.valid) {
+  // Each error could become an UnsupportedFeatureError
+  validation.errors.forEach((e) => {
+    console.error(`${e.feature}: ${e.message}`);
+  });
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `feature` | `string` | The unsupported feature path |
+| `platform` | `string` | The platform that lacks support |
+
+## Error Handling Pattern
+
+The recommended pattern uses `PlatformResult` instead of try/catch:
+
+```typescript
+const result = await adapter.create(incentive);
+
+if (result.success) {
+  // Happy path
+  const discount = result.data;
+} else {
+  // Error path -- no try/catch needed
+  const error = result.error;
+
+  if (error instanceof PlatformError) {
+    // API failure -- retry or report
+    console.error(`${error.platform} API error: ${error.statusCode}`);
+  } else if (error instanceof UnsupportedFeatureError) {
+    // Feature not supported -- adjust incentive
+    console.error(`${error.feature} not supported on ${error.platform}`);
+  } else {
+    // Other DiscountKit error
+    console.error(error.message);
+  }
+}
+```

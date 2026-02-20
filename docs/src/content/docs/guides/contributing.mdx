@@ -1,0 +1,169 @@
+---
+title: Contributing
+description: How to contribute to DiscountKit -- development setup, adding adapters, and PR conventions.
+---
+
+We welcome contributions! This guide covers everything you need to get started.
+
+## Development Setup
+
+### Prerequisites
+
+- Node.js >= 18.0.0
+- pnpm >= 9.0.0
+
+### Clone and Install
+
+```bash
+git clone https://github.com/coreyepstein/discountkit.git
+cd discountkit
+pnpm install
+```
+
+### Build and Test
+
+```bash
+pnpm build      # Build all packages
+pnpm test       # Run tests
+pnpm lint       # Lint
+pnpm typecheck  # Type check
+```
+
+### Package Structure
+
+```
+packages/
+  core/           # Universal types, schemas, adapter interface
+  shopify/        # Shopify adapter
+  bigcommerce/    # BigCommerce adapter
+  woocommerce/    # WooCommerce adapter
+  magento/        # Magento adapter
+  react/          # Headless React hooks + compound components
+  ui/             # Styled UI kit
+docs/             # Documentation (Starlight)
+examples/         # Example applications
+```
+
+## Adding a New Adapter
+
+### 1. Create the Package
+
+```bash
+mkdir -p packages/myplatform/src
+```
+
+Create `package.json`:
+```json
+{
+  "name": "@discountkit/myplatform",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "dependencies": {
+    "@discountkit/core": "workspace:*"
+  }
+}
+```
+
+### 2. Define Platform Types
+
+Create `src/types.ts` with platform-native types:
+
+```typescript
+export interface MyPlatformDiscount {
+  // Platform-specific discount shape
+}
+
+export interface MyPlatformAdapterConfig {
+  // Constructor options
+}
+```
+
+### 3. Implement the Adapter
+
+Create `src/adapter.ts`:
+
+```typescript
+import type {
+  PlatformAdapter,
+  PlatformResult,
+  Incentive,
+  ValidationResult,
+  ListFilters,
+} from "@discountkit/core";
+import type { MyPlatformDiscount, MyPlatformAdapterConfig } from "./types.js";
+
+export class MyPlatformAdapter
+  implements PlatformAdapter<MyPlatformDiscount>
+{
+  readonly platform = "myplatform";
+
+  constructor(private config: MyPlatformAdapterConfig) {}
+
+  async create(incentive: Incentive): Promise<PlatformResult<MyPlatformDiscount>> {
+    const native = this.fromNormalized(incentive);
+    // Call platform API
+  }
+
+  async read(id: string): Promise<PlatformResult<MyPlatformDiscount>> { ... }
+  async update(id: string, incentive: Incentive): Promise<PlatformResult<MyPlatformDiscount>> { ... }
+  async delete(id: string): Promise<PlatformResult<boolean>> { ... }
+  async list(filters?: ListFilters): Promise<PlatformResult<MyPlatformDiscount[]>> { ... }
+  toNormalized(discount: MyPlatformDiscount): Incentive { ... }
+  fromNormalized(incentive: Incentive): MyPlatformDiscount { ... }
+  validateCapabilities(incentive: Incentive): ValidationResult { ... }
+}
+```
+
+### 4. Write Tests
+
+Use the test utilities from core:
+
+```typescript
+import { createMockAdapter, assertIncentiveRoundTrip, createIncentive } from "@discountkit/core";
+import { MyPlatformAdapter } from "../adapter.js";
+
+describe("MyPlatformAdapter", () => {
+  it("passes round-trip for percentage", () => {
+    const adapter = new MyPlatformAdapter({ ... });
+    const incentive = createIncentive({
+      value: { type: "percentage", percentage: 0.2 },
+    });
+    assertIncentiveRoundTrip(adapter, incentive);
+  });
+});
+```
+
+### 5. Add to Workspace
+
+Add to `pnpm-workspace.yaml`, `tsconfig.json` references, and `vitest.workspace.ts`.
+
+## Adding a Universal Field
+
+If a new platform feature needs to be added to the universal model:
+
+1. Add Zod schema to `packages/core/src/schemas/`
+2. Update the `IncentiveSchema` in `schemas/incentive.ts`
+3. Add JSDoc documenting which platforms support it
+4. Update all existing adapters to handle the new field:
+   - Adapters that support it: implement normalization
+   - Adapters that don't: add warning in `validateCapabilities`
+5. Update the platform comparison matrix in docs
+6. Add tests for all adapters
+
+## PR Conventions
+
+- **Branch naming**: `feat/description`, `fix/description`, `docs/description`
+- **Commit messages**: Use [Conventional Commits](https://www.conventionalcommits.org/)
+- **Changesets**: Run `pnpm changeset` for user-facing changes
+- **Tests required**: All PRs must pass `pnpm test && pnpm lint && pnpm typecheck`
+- **One feature per PR**: Keep PRs focused and reviewable

@@ -1,0 +1,97 @@
+---
+title: WooCommerce Adapter
+description: WooCommerce REST v3 adapter for DiscountKit.
+---
+
+The WooCommerce adapter uses the **WooCommerce REST v3** coupons endpoint (`/wp-json/wc/v3/coupons`).
+
+## Installation
+
+```bash
+pnpm add @discountkit/core @discountkit/woocommerce
+```
+
+## Configuration
+
+```typescript
+import { WooCommerceAdapter } from "@discountkit/woocommerce";
+
+const adapter = new WooCommerceAdapter({
+  url: "https://my-store.com",
+  consumerKey: "ck_...",
+  consumerSecret: "cs_...",
+  version: "wc/v3",  // Optional
+});
+```
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `url` | `string` | Yes | Store URL |
+| `consumerKey` | `string` | Yes | WooCommerce consumer key |
+| `consumerSecret` | `string` | Yes | WooCommerce consumer secret |
+| `version` | `string` | No | API version (default: `"wc/v3"`) |
+
+## Coupon Type Mapping
+
+| WooCommerce Type | Universal Value Type |
+|------------------|---------------------|
+| `percent` | `percentage` |
+| `fixed_cart` | `fixed_amount` (appliesOnEachItem: false) |
+| `fixed_product` | `fixed_amount` (appliesOnEachItem: true) |
+| + `free_shipping: true` | `free_shipping` |
+
+## Platform Quirks
+
+- **`individual_use`**: A single boolean controls all combination rules. When true, maps to all `combinesWith` fields as `false`.
+- **`email_restrictions`**: Maps to customer eligibility conditions.
+- **`excluded_product_categories`**: Mapped to scope exclusions.
+
+## Capabilities
+
+| Feature | Supported | Notes |
+|---------|-----------|-------|
+| Percentage | Yes | |
+| Fixed Amount | Yes | Cart and product level |
+| Free Shipping | Yes | Via `free_shipping` boolean |
+| BXGY | **No** | Warning: not supported |
+| Auto-Apply | **No** | Warning: dropped silently |
+| Subscription | **No** | Warning: dropped silently |
+| Combine Granularity | **Partial** | Single `individual_use` boolean |
+
+## WooCommerce Extensions
+
+WooCommerce-specific fields preserved in extensions:
+
+```typescript
+{
+  extensions: {
+    woocommerce: {
+      exclude_sale_items: true,
+      limit_usage_to_x_items: 5,
+      maximum_amount: "100.00"
+    }
+  }
+}
+```
+
+## Example
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+import { WooCommerceAdapter } from "@discountkit/woocommerce";
+
+const adapter = new WooCommerceAdapter({
+  url: "https://my-store.com",
+  consumerKey: "ck_...",
+  consumerSecret: "cs_...",
+});
+
+const incentive = createIncentive({
+  title: "$5 Off Cart",
+  value: { type: "fixed_amount", amount: 5, currency: "USD" },
+  conditions: [{ type: "minimum_subtotal", amount: 25, currency: "USD" }],
+  code: { type: "static", code: "SAVE5" },
+});
+
+const result = await adapter.create(incentive);
+```

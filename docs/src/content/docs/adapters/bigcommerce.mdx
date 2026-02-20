@@ -1,0 +1,83 @@
+---
+title: BigCommerce Adapter
+description: BigCommerce REST v2 adapter for DiscountKit.
+---
+
+The BigCommerce adapter uses the **BigCommerce REST v2 Coupons API** to manage discounts.
+
+## Installation
+
+```bash
+pnpm add @discountkit/core @discountkit/bigcommerce
+```
+
+## Configuration
+
+```typescript
+import { BigCommerceAdapter } from "@discountkit/bigcommerce";
+
+const adapter = new BigCommerceAdapter({
+  storeHash: "abc123",
+  accessToken: "...",
+  apiVersion: "v2",  // Optional
+});
+```
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `storeHash` | `string` | Yes | BigCommerce store hash |
+| `accessToken` | `string` | Yes | API access token |
+| `apiVersion` | `string` | No | API version (default: `"v2"`) |
+
+## Coupon Type Mapping
+
+| BigCommerce Type | Universal Value Type |
+|------------------|---------------------|
+| `percentage_discount` | `percentage` |
+| `per_item_discount` | `fixed_amount` (appliesOnEachItem: true) |
+| `per_total_discount` | `fixed_amount` (appliesOnEachItem: false) |
+| `shipping_discount` | `fixed_amount` on shipping |
+| `free_shipping` | `free_shipping` |
+| `promotion` | `percentage` (mapped via amount) |
+
+## Platform Quirks
+
+- **Numeric IDs**: BigCommerce uses numeric IDs, not string GIDs.
+- **`applies_to.ids=[0]`**: Means "all products" -- mapped to `scope: { type: "all" }`.
+- **RFC 2822 dates**: BigCommerce uses RFC 2822 format, automatically converted to/from JS Dates.
+
+## Capabilities
+
+| Feature | Supported | Notes |
+|---------|-----------|-------|
+| Percentage | Yes | |
+| Fixed Amount | Yes | Per-item and per-total |
+| Free Shipping | Yes | |
+| BXGY | **No** | Returns validation error |
+| Dynamic Codes | **No** | Warning: dropped silently |
+| Auto-Apply | **No** | Warning: dropped silently |
+| Subscription | **No** | Warning: dropped silently |
+
+## Example
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+import { BigCommerceAdapter } from "@discountkit/bigcommerce";
+
+const adapter = new BigCommerceAdapter({
+  storeHash: "abc123",
+  accessToken: "...",
+});
+
+// Check capabilities before creating
+const incentive = createIncentive({
+  title: "10% Off Everything",
+  value: { type: "percentage", percentage: 0.1 },
+  code: { type: "static", code: "SAVE10" },
+});
+
+const validation = adapter.validateCapabilities(incentive);
+console.log(validation.valid); // true
+
+const result = await adapter.create(incentive);
+```

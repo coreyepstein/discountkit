@@ -1,0 +1,177 @@
+---
+title: Quick Start
+description: Install DiscountKit and create your first cross-platform discount in under 5 minutes.
+---
+
+## Installation
+
+Install the core package and any platform adapter you need:
+
+```bash
+# Core + Shopify
+pnpm add @discountkit/core @discountkit/shopify
+
+# Core + BigCommerce
+pnpm add @discountkit/core @discountkit/bigcommerce
+
+# Core + WooCommerce
+pnpm add @discountkit/core @discountkit/woocommerce
+
+# Core + Magento
+pnpm add @discountkit/core @discountkit/magento
+```
+
+For React applications, add the hooks and optional UI kit:
+
+```bash
+# Headless hooks + compound components
+pnpm add @discountkit/react
+
+# Styled UI kit (includes @discountkit/react)
+pnpm add @discountkit/ui
+```
+
+## Create a Discount
+
+Every discount starts as an **Incentive** -- the universal discount object:
+
+```typescript
+import { createIncentive } from "@discountkit/core";
+
+const incentive = createIncentive({
+  title: "Summer Sale 20%",
+  value: { type: "percentage", percentage: 0.2 },
+  scope: { type: "all" },
+  code: { type: "static", code: "SUMMER20" },
+  schedule: {
+    startsAt: new Date("2026-06-01"),
+    endsAt: new Date("2026-08-31"),
+  },
+});
+```
+
+The `createIncentive` factory provides sensible defaults for every field. You only need to specify what you want to customize.
+
+## Push to a Platform
+
+Initialize an adapter and create the discount:
+
+```typescript
+import { ShopifyAdapter } from "@discountkit/shopify";
+
+const shopify = new ShopifyAdapter({
+  shop: "my-store.myshopify.com",
+  accessToken: "shpat_...",
+});
+
+const result = await shopify.create(incentive);
+
+if (result.success) {
+  console.log("Created:", result.data);
+} else {
+  console.error("Failed:", result.error.message);
+}
+```
+
+## Validate Before Creating
+
+Check what a platform supports before pushing:
+
+```typescript
+const validation = shopify.validateCapabilities(incentive);
+
+if (!validation.valid) {
+  // Hard failures -- platform cannot represent this
+  validation.errors.forEach((e) => console.error(`${e.feature}: ${e.message}`));
+}
+
+// Soft warnings -- features that will be silently dropped
+validation.warnings.forEach((w) => console.warn(`${w.feature}: ${w.message}`));
+```
+
+## Switch Platforms
+
+The same incentive works across platforms:
+
+```typescript
+import { BigCommerceAdapter } from "@discountkit/bigcommerce";
+
+const bigcommerce = new BigCommerceAdapter({
+  storeHash: "abc123",
+  accessToken: "...",
+});
+
+// Check compatibility first
+const bcValidation = bigcommerce.validateCapabilities(incentive);
+if (bcValidation.valid) {
+  await bigcommerce.create(incentive);
+}
+```
+
+## Normalize Existing Discounts
+
+Read a platform-native discount and convert to the universal model:
+
+```typescript
+const result = await shopify.read("gid://shopify/DiscountCodeNode/123");
+
+if (result.success) {
+  const normalized = shopify.toNormalized(result.data);
+  console.log(normalized.title); // Universal Incentive
+  console.log(normalized.value); // { type: "percentage", percentage: 0.2 }
+}
+```
+
+## Add React UI
+
+Use headless hooks for full control:
+
+```tsx
+import { useIncentive, useDiscountAdapter } from "@discountkit/react";
+import { ShopifyAdapter } from "@discountkit/shopify";
+
+function DiscountForm() {
+  const { incentive, setField, errors } = useIncentive();
+  const adapter = new ShopifyAdapter({ shop: "...", accessToken: "..." });
+  const { create, loading } = useDiscountAdapter(adapter);
+
+  return (
+    <form onSubmit={() => create(incentive)}>
+      <input
+        value={incentive.title}
+        onChange={(e) => setField("title", e.target.value)}
+      />
+      <button type="submit" disabled={loading.create}>
+        {loading.create ? "Creating..." : "Create Discount"}
+      </button>
+    </form>
+  );
+}
+```
+
+Or use the styled UI kit for a turnkey solution:
+
+```tsx
+import { ThemeProvider, StyledIncentiveForm } from "@discountkit/ui";
+import "@discountkit/ui/styles.css";
+
+function App() {
+  return (
+    <ThemeProvider defaultTheme="dark">
+      <StyledIncentiveForm onSubmit={handleSubmit}>
+        <StyledIncentiveForm.Value />
+        <StyledIncentiveForm.Scope />
+        <StyledIncentiveForm.Code />
+        <button type="submit" className="dk-button">Create</button>
+      </StyledIncentiveForm>
+    </ThemeProvider>
+  );
+}
+```
+
+## Next Steps
+
+- [Universal Language](/guides/universal-language/) -- Understand every atom in detail
+- [Platform Comparison](/adapters/comparison/) -- See what each platform supports
+- [Hooks API](/api/hooks/) -- Full hooks reference
+- [Examples](https://github.com/coreyepstein/discountkit/tree/main/examples) -- Working example apps
