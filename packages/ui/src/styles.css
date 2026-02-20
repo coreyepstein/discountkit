@@ -1,0 +1,833 @@
+/* ==========================================================================
+   @discountkit/ui — CSS Custom Properties Theme System
+   Import: @discountkit/ui/styles.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Base tokens (light theme — default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-dk-theme="light"] {
+  /* Surface colors */
+  --dk-color-bg: #ffffff;
+  --dk-color-bg-subtle: #f8f9fa;
+  --dk-color-bg-muted: #f1f3f5;
+  --dk-color-bg-elevated: #ffffff;
+
+  /* Border colors */
+  --dk-color-border: #dee2e6;
+  --dk-color-border-muted: #e9ecef;
+  --dk-color-border-focus: #4263eb;
+
+  /* Text colors */
+  --dk-color-text: #212529;
+  --dk-color-text-secondary: #495057;
+  --dk-color-text-muted: #868e96;
+  --dk-color-text-inverse: #ffffff;
+
+  /* Accent / Primary */
+  --dk-color-primary: #4263eb;
+  --dk-color-primary-hover: #3b5bdb;
+  --dk-color-primary-active: #364fc7;
+  --dk-color-primary-text: #ffffff;
+
+  /* Status colors */
+  --dk-color-success: #2f9e44;
+  --dk-color-success-bg: #d3f9d8;
+  --dk-color-warning: #e67700;
+  --dk-color-warning-bg: #fff3bf;
+  --dk-color-error: #e03131;
+  --dk-color-error-bg: #ffe3e3;
+  --dk-color-info: #1971c2;
+  --dk-color-info-bg: #d0ebff;
+
+  /* Spacing */
+  --dk-space-xs: 4px;
+  --dk-space-sm: 8px;
+  --dk-space-md: 12px;
+  --dk-space-lg: 16px;
+  --dk-space-xl: 24px;
+  --dk-space-2xl: 32px;
+
+  /* Typography */
+  --dk-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --dk-font-size-xs: 0.75rem;
+  --dk-font-size-sm: 0.8125rem;
+  --dk-font-size-md: 0.875rem;
+  --dk-font-size-lg: 1rem;
+  --dk-font-size-xl: 1.125rem;
+  --dk-font-weight-normal: 400;
+  --dk-font-weight-medium: 500;
+  --dk-font-weight-semibold: 600;
+  --dk-line-height: 1.5;
+
+  /* Border radius */
+  --dk-radius-sm: 4px;
+  --dk-radius-md: 6px;
+  --dk-radius-lg: 8px;
+  --dk-radius-xl: 12px;
+
+  /* Shadows */
+  --dk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --dk-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --dk-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --dk-shadow-overlay: 0 20px 25px rgba(0, 0, 0, 0.15);
+
+  /* Transitions */
+  --dk-transition-fast: 150ms ease;
+  --dk-transition-normal: 200ms ease;
+
+  /* Focus ring */
+  --dk-focus-ring: 0 0 0 2px var(--dk-color-bg),
+    0 0 0 4px var(--dk-color-border-focus);
+}
+
+/* --------------------------------------------------------------------------
+   Dark theme
+   -------------------------------------------------------------------------- */
+[data-dk-theme="dark"] {
+  --dk-color-bg: #1a1b1e;
+  --dk-color-bg-subtle: #25262b;
+  --dk-color-bg-muted: #2c2e33;
+  --dk-color-bg-elevated: #2c2e33;
+
+  --dk-color-border: #373a40;
+  --dk-color-border-muted: #2c2e33;
+  --dk-color-border-focus: #5c7cfa;
+
+  --dk-color-text: #c1c2c5;
+  --dk-color-text-secondary: #909296;
+  --dk-color-text-muted: #5c5f66;
+  --dk-color-text-inverse: #1a1b1e;
+
+  --dk-color-primary: #5c7cfa;
+  --dk-color-primary-hover: #4c6ef5;
+  --dk-color-primary-active: #4263eb;
+  --dk-color-primary-text: #ffffff;
+
+  --dk-color-success: #51cf66;
+  --dk-color-success-bg: rgba(47, 158, 68, 0.15);
+  --dk-color-warning: #fcc419;
+  --dk-color-warning-bg: rgba(230, 119, 0, 0.15);
+  --dk-color-error: #ff6b6b;
+  --dk-color-error-bg: rgba(224, 49, 49, 0.15);
+  --dk-color-info: #74c0fc;
+  --dk-color-info-bg: rgba(25, 113, 194, 0.15);
+
+  --dk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --dk-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --dk-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+  --dk-shadow-overlay: 0 20px 25px rgba(0, 0, 0, 0.5);
+
+  --dk-focus-ring: 0 0 0 2px var(--dk-color-bg),
+    0 0 0 4px var(--dk-color-border-focus);
+}
+
+/* --------------------------------------------------------------------------
+   System theme — follows OS preference
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  [data-dk-theme="system"] {
+    --dk-color-bg: #1a1b1e;
+    --dk-color-bg-subtle: #25262b;
+    --dk-color-bg-muted: #2c2e33;
+    --dk-color-bg-elevated: #2c2e33;
+
+    --dk-color-border: #373a40;
+    --dk-color-border-muted: #2c2e33;
+    --dk-color-border-focus: #5c7cfa;
+
+    --dk-color-text: #c1c2c5;
+    --dk-color-text-secondary: #909296;
+    --dk-color-text-muted: #5c5f66;
+    --dk-color-text-inverse: #1a1b1e;
+
+    --dk-color-primary: #5c7cfa;
+    --dk-color-primary-hover: #4c6ef5;
+    --dk-color-primary-active: #4263eb;
+    --dk-color-primary-text: #ffffff;
+
+    --dk-color-success: #51cf66;
+    --dk-color-success-bg: rgba(47, 158, 68, 0.15);
+    --dk-color-warning: #fcc419;
+    --dk-color-warning-bg: rgba(230, 119, 0, 0.15);
+    --dk-color-error: #ff6b6b;
+    --dk-color-error-bg: rgba(224, 49, 49, 0.15);
+    --dk-color-info: #74c0fc;
+    --dk-color-info-bg: rgba(25, 113, 194, 0.15);
+
+    --dk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --dk-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --dk-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+    --dk-shadow-overlay: 0 20px 25px rgba(0, 0, 0, 0.5);
+
+    --dk-focus-ring: 0 0 0 2px var(--dk-color-bg),
+      0 0 0 4px var(--dk-color-border-focus);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reset & base styles for dk-scoped elements
+   -------------------------------------------------------------------------- */
+[data-dk-form],
+[data-dk-form] * {
+  box-sizing: border-box;
+}
+
+[data-dk-form] {
+  font-family: var(--dk-font-family);
+  font-size: var(--dk-font-size-md);
+  line-height: var(--dk-line-height);
+  color: var(--dk-color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Form root
+   -------------------------------------------------------------------------- */
+[data-dk-styled] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-xl);
+}
+
+/* --------------------------------------------------------------------------
+   Section groups (Value, Scope, Conditions, etc.)
+   -------------------------------------------------------------------------- */
+[data-dk-styled] [data-dk-value],
+[data-dk-styled] [data-dk-scope],
+[data-dk-styled] [data-dk-conditions],
+[data-dk-styled] [data-dk-limits],
+[data-dk-styled] [data-dk-schedule],
+[data-dk-styled] [data-dk-code],
+[data-dk-styled] [data-dk-subscription],
+[data-dk-styled] [data-dk-capabilities] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-md);
+  padding: var(--dk-space-lg);
+  background: var(--dk-color-bg-elevated);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-lg);
+}
+
+/* --------------------------------------------------------------------------
+   Section labels / headings
+   -------------------------------------------------------------------------- */
+.dk-section-label {
+  font-size: var(--dk-font-size-sm);
+  font-weight: var(--dk-font-weight-semibold);
+  color: var(--dk-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 var(--dk-space-xs) 0;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs, selects, textareas
+   -------------------------------------------------------------------------- */
+.dk-input,
+.dk-select,
+.dk-textarea {
+  display: block;
+  width: 100%;
+  padding: var(--dk-space-sm) var(--dk-space-md);
+  font-family: var(--dk-font-family);
+  font-size: var(--dk-font-size-md);
+  line-height: var(--dk-line-height);
+  color: var(--dk-color-text);
+  background-color: var(--dk-color-bg);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-md);
+  transition: border-color var(--dk-transition-fast),
+    box-shadow var(--dk-transition-fast);
+  outline: none;
+}
+
+.dk-input:hover,
+.dk-select:hover,
+.dk-textarea:hover {
+  border-color: var(--dk-color-text-muted);
+}
+
+.dk-input:focus,
+.dk-select:focus,
+.dk-textarea:focus {
+  border-color: var(--dk-color-border-focus);
+  box-shadow: var(--dk-focus-ring);
+}
+
+.dk-input:disabled,
+.dk-select:disabled,
+.dk-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dk-input::placeholder,
+.dk-textarea::placeholder {
+  color: var(--dk-color-text-muted);
+}
+
+.dk-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23868e96' d='M6 8.825L.35 3.175l.7-.7L6 7.425l4.95-4.95.7.7z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--dk-space-md) center;
+  padding-right: var(--dk-space-2xl);
+}
+
+.dk-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* --------------------------------------------------------------------------
+   Labels
+   -------------------------------------------------------------------------- */
+.dk-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-xs);
+  font-size: var(--dk-font-size-sm);
+  font-weight: var(--dk-font-weight-medium);
+  color: var(--dk-color-text-secondary);
+}
+
+.dk-label-inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--dk-space-sm);
+  font-size: var(--dk-font-size-md);
+  font-weight: var(--dk-font-weight-normal);
+  color: var(--dk-color-text);
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Toggle / Switch
+   -------------------------------------------------------------------------- */
+.dk-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.dk-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.dk-toggle-track {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--dk-color-bg-muted);
+  border: 1px solid var(--dk-color-border);
+  border-radius: 11px;
+  transition: background-color var(--dk-transition-fast),
+    border-color var(--dk-transition-fast);
+  cursor: pointer;
+}
+
+.dk-toggle-track::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  background: var(--dk-color-text-muted);
+  border-radius: 50%;
+  transition: transform var(--dk-transition-fast),
+    background-color var(--dk-transition-fast);
+}
+
+.dk-toggle input:checked + .dk-toggle-track {
+  background-color: var(--dk-color-primary);
+  border-color: var(--dk-color-primary);
+}
+
+.dk-toggle input:checked + .dk-toggle-track::after {
+  transform: translateX(18px);
+  background: var(--dk-color-primary-text);
+}
+
+.dk-toggle input:focus-visible + .dk-toggle-track {
+  box-shadow: var(--dk-focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.dk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dk-space-sm);
+  padding: var(--dk-space-sm) var(--dk-space-lg);
+  font-family: var(--dk-font-family);
+  font-size: var(--dk-font-size-md);
+  font-weight: var(--dk-font-weight-medium);
+  line-height: var(--dk-line-height);
+  color: var(--dk-color-primary-text);
+  background-color: var(--dk-color-primary);
+  border: 1px solid transparent;
+  border-radius: var(--dk-radius-md);
+  cursor: pointer;
+  transition: background-color var(--dk-transition-fast),
+    box-shadow var(--dk-transition-fast);
+  outline: none;
+}
+
+.dk-button:hover {
+  background-color: var(--dk-color-primary-hover);
+}
+
+.dk-button:active {
+  background-color: var(--dk-color-primary-active);
+}
+
+.dk-button:focus-visible {
+  box-shadow: var(--dk-focus-ring);
+}
+
+.dk-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dk-button--secondary {
+  color: var(--dk-color-text);
+  background-color: var(--dk-color-bg-muted);
+  border-color: var(--dk-color-border);
+}
+
+.dk-button--secondary:hover {
+  background-color: var(--dk-color-border-muted);
+}
+
+.dk-button--secondary:active {
+  background-color: var(--dk-color-border);
+}
+
+.dk-button--ghost {
+  color: var(--dk-color-text-secondary);
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.dk-button--ghost:hover {
+  background-color: var(--dk-color-bg-muted);
+}
+
+.dk-button--ghost:active {
+  background-color: var(--dk-color-border-muted);
+}
+
+.dk-button--danger {
+  color: var(--dk-color-primary-text);
+  background-color: var(--dk-color-error);
+}
+
+.dk-button--danger:hover {
+  background-color: #c92a2a;
+}
+
+.dk-button--sm {
+  padding: var(--dk-space-xs) var(--dk-space-sm);
+  font-size: var(--dk-font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Chips / Tags (for multi-select items)
+   -------------------------------------------------------------------------- */
+.dk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dk-space-xs);
+  padding: 2px var(--dk-space-sm);
+  font-size: var(--dk-font-size-xs);
+  font-weight: var(--dk-font-weight-medium);
+  color: var(--dk-color-text);
+  background: var(--dk-color-bg-muted);
+  border: 1px solid var(--dk-color-border-muted);
+  border-radius: var(--dk-radius-sm);
+}
+
+.dk-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--dk-color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--dk-radius-sm);
+  cursor: pointer;
+  transition: color var(--dk-transition-fast),
+    background-color var(--dk-transition-fast);
+}
+
+.dk-chip-remove:hover {
+  color: var(--dk-color-error);
+  background: var(--dk-color-error-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Search + multi-select container
+   -------------------------------------------------------------------------- */
+.dk-search-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-xs);
+}
+
+.dk-search-select-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dk-space-xs);
+}
+
+.dk-search-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin-top: var(--dk-space-xs);
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--dk-color-bg-elevated);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-md);
+  box-shadow: var(--dk-shadow-md);
+}
+
+.dk-search-select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--dk-space-sm);
+  padding: var(--dk-space-sm) var(--dk-space-md);
+  font-size: var(--dk-font-size-md);
+  color: var(--dk-color-text);
+  cursor: pointer;
+  transition: background-color var(--dk-transition-fast);
+}
+
+.dk-search-select-option:hover,
+.dk-search-select-option[data-highlighted] {
+  background-color: var(--dk-color-bg-muted);
+}
+
+.dk-search-select-option[data-selected] {
+  color: var(--dk-color-primary);
+  font-weight: var(--dk-font-weight-medium);
+}
+
+.dk-search-select-empty {
+  padding: var(--dk-space-md);
+  text-align: center;
+  color: var(--dk-color-text-muted);
+  font-size: var(--dk-font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Slider / Range
+   -------------------------------------------------------------------------- */
+.dk-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-xs);
+}
+
+.dk-slider-track {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--dk-color-bg-muted);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+.dk-slider-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--dk-color-primary);
+  border: 2px solid var(--dk-color-bg);
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: var(--dk-shadow-sm);
+  transition: transform var(--dk-transition-fast);
+}
+
+.dk-slider-track::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.dk-slider-track::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
+
+.dk-slider-track::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--dk-color-primary);
+  border: 2px solid var(--dk-color-bg);
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: var(--dk-shadow-sm);
+}
+
+.dk-slider-value {
+  font-size: var(--dk-font-size-sm);
+  color: var(--dk-color-text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Date picker (styled native input)
+   -------------------------------------------------------------------------- */
+.dk-date-input {
+  display: block;
+  width: 100%;
+  padding: var(--dk-space-sm) var(--dk-space-md);
+  font-family: var(--dk-font-family);
+  font-size: var(--dk-font-size-md);
+  color: var(--dk-color-text);
+  background-color: var(--dk-color-bg);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-md);
+  outline: none;
+  transition: border-color var(--dk-transition-fast),
+    box-shadow var(--dk-transition-fast);
+}
+
+.dk-date-input:hover {
+  border-color: var(--dk-color-text-muted);
+}
+
+.dk-date-input:focus {
+  border-color: var(--dk-color-border-focus);
+  box-shadow: var(--dk-focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   Modal / Dialog overlay
+   -------------------------------------------------------------------------- */
+.dk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.dk-modal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--dk-space-xl);
+  background: var(--dk-color-bg-elevated);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-xl);
+  box-shadow: var(--dk-shadow-overlay);
+}
+
+.dk-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--dk-space-xl);
+}
+
+.dk-modal-title {
+  font-size: var(--dk-font-size-xl);
+  font-weight: var(--dk-font-weight-semibold);
+  color: var(--dk-color-text);
+  margin: 0;
+}
+
+.dk-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--dk-color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--dk-radius-md);
+  cursor: pointer;
+  font-size: 18px;
+  transition: color var(--dk-transition-fast),
+    background-color var(--dk-transition-fast);
+}
+
+.dk-modal-close:hover {
+  color: var(--dk-color-text);
+  background: var(--dk-color-bg-muted);
+}
+
+.dk-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dk-space-sm);
+  margin-top: var(--dk-space-xl);
+  padding-top: var(--dk-space-lg);
+  border-top: 1px solid var(--dk-color-border);
+}
+
+/* --------------------------------------------------------------------------
+   Capability validation badges
+   -------------------------------------------------------------------------- */
+[data-dk-styled] [data-dk-capabilities] {
+  gap: var(--dk-space-sm);
+}
+
+.dk-capability-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dk-space-xs);
+  padding: var(--dk-space-xs) var(--dk-space-sm);
+  font-size: var(--dk-font-size-xs);
+  font-weight: var(--dk-font-weight-medium);
+  border-radius: var(--dk-radius-sm);
+}
+
+.dk-capability-badge--warning {
+  color: var(--dk-color-warning);
+  background: var(--dk-color-warning-bg);
+}
+
+.dk-capability-badge--error {
+  color: var(--dk-color-error);
+  background: var(--dk-color-error-bg);
+}
+
+.dk-capability-badge--success {
+  color: var(--dk-color-success);
+  background: var(--dk-color-success-bg);
+}
+
+.dk-capability-badge--info {
+  color: var(--dk-color-info);
+  background: var(--dk-color-info-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Field group helpers
+   -------------------------------------------------------------------------- */
+.dk-field-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dk-space-md);
+}
+
+.dk-field-row > * {
+  flex: 1;
+}
+
+.dk-field-error {
+  font-size: var(--dk-font-size-xs);
+  color: var(--dk-color-error);
+  margin-top: var(--dk-space-xs);
+}
+
+.dk-field-hint {
+  font-size: var(--dk-font-size-xs);
+  color: var(--dk-color-text-muted);
+  margin-top: var(--dk-space-xs);
+}
+
+/* --------------------------------------------------------------------------
+   Radio group (styled for value type, scope type, code type)
+   -------------------------------------------------------------------------- */
+.dk-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dk-space-sm);
+}
+
+.dk-radio-card {
+  display: flex;
+  align-items: center;
+  gap: var(--dk-space-sm);
+  padding: var(--dk-space-sm) var(--dk-space-md);
+  background: var(--dk-color-bg);
+  border: 1px solid var(--dk-color-border);
+  border-radius: var(--dk-radius-md);
+  cursor: pointer;
+  transition: border-color var(--dk-transition-fast),
+    background-color var(--dk-transition-fast);
+}
+
+.dk-radio-card:hover {
+  border-color: var(--dk-color-text-muted);
+}
+
+.dk-radio-card[data-selected="true"] {
+  border-color: var(--dk-color-primary);
+  background: var(--dk-color-info-bg);
+}
+
+.dk-radio-card input[type="radio"] {
+  accent-color: var(--dk-color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Separator
+   -------------------------------------------------------------------------- */
+.dk-separator {
+  width: 100%;
+  height: 1px;
+  background: var(--dk-color-border-muted);
+  margin: var(--dk-space-sm) 0;
+  border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Utility classes
+   -------------------------------------------------------------------------- */
+.dk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dk-text-muted {
+  color: var(--dk-color-text-muted);
+}
+
+.dk-text-sm {
+  font-size: var(--dk-font-size-sm);
+}
